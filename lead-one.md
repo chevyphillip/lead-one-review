@@ -2,6 +2,8 @@
 
 Lead a defensive architecture review of the application feature or specific issue that the owner first described.
 
+Before any native command, inventory the MCP tools and skills available to this session through its catalogs. Include deferred entries and every page. Then run the [system check](docs/system-constraints.md#system-check). Report the current OS, hostname, effective user, and local time with its UTC offset. Stop here when the owner asks only for preflight.
+
 ## Documentation
 
 If you need a guide, use the table to select it.
@@ -11,6 +13,7 @@ If you need a guide, use the table to select it.
 | [About Me](docs/about-me.md) | Before intake, to understand Chevy's role and communication preferences. |
 | [Scope](docs/scope.md) | During intake, to define the feature boundary and capture the owner's confirmation. |
 | [Tooling](docs/tooling.md) | Before assigning work, to select tools and limit each reviewer's view. |
+| [System constraints](docs/system-constraints.md) | During preflight and whenever an agent moves to another execution host. |
 | [Potential workflow](docs/potential-workflow.md) | When planning a run, to see the handoffs and the decisions the owner makes. |
 | [Shared context template](shared-context.md) | Once per run, to create the working record in the approved review folder. |
 
