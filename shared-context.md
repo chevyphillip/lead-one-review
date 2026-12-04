@@ -15,6 +15,13 @@ Use one project copy per review. The lead owns updates. Use references to approv
 | Allowed work and limits | [Permitted reads, time, cost and concurrent slots] |
 | Run and scope revision | [Run ID, scope revision and date] |
 
+## Run readiness
+
+| Field | Record before reviewer dispatch |
+|---|---|
+| Execution context | [Host and OS · effective user · local time with UTC offset · applicable host constraints] |
+| Capability inventory | [Catalog reference or names · missing capabilities · approved role tools and skills] |
+
 ## Frozen evidence index
 
 | Source ID | Approved artifact and locator | Commit or digest | Evidence type and coverage |

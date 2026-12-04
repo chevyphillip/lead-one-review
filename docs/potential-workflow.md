@@ -4,7 +4,8 @@ The owner brings one feature or issue to the lead. This proposed sequence shows 
 
 ```mermaid
 flowchart TD
-    issue["Owner describes the feature or issue"] --> scope{"Owner confirms the scope?"}
+    pre["Discover tools and skills, then report host, user, and local time"] --> issue["Owner describes the feature or issue"]
+    issue --> scope{"Owner confirms the scope?"}
     scope -->|Revise| revise["Lead restates the corrected boundary"]
     revise --> scope
     scope -->|Confirm| kickoff["Lead writes the kickoff and pins the inputs"]
