@@ -12,7 +12,7 @@ Run `sh scripts/preflight.sh` from the installed skill directory. A different pl
 
 Use the local result only for that host. Repeat the check once on each additional execution host before assigning work there. A coordinator's clock, login name, or host label does not identify a remote worker.
 
-Every new agent inspects its own catalogs before a native command. A text-only reviewer uses the injected tool and skill lists. If a catalog cannot enumerate everything, record partial discovery and the affected role. Resolve required capabilities before dispatch. Discovery grants no permission to call a tool.
+Every new agent inspects its own catalogs before a native command. A text-only reviewer uses the injected tool and skill lists. If a catalog is incomplete, report the gap and hold native commands until discovery finishes. Use available catalog and runtime metadata tools in the meantime. Discovery grants no permission to call a tool.
 
 ## Host profiles
 
