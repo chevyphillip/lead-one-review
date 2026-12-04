@@ -5,7 +5,9 @@ description: Lead a defensive architecture review of one feature from approved s
 
 # Lead One review
 
-Before any native command, use the harness catalogs to discover the MCP tools and skills available in this session. Include deferred tools and all catalog pages. Read skill resources relative to this directory.
+Before any native command, enumerate MCP tool identifiers and the session's available skills. Include deferred tools and all catalog pages. In Codex code mode, combine directly exposed MCP tools with the `mcp__` entries in `ALL_TOOLS`. Count distinct identifiers. Use the injected skills catalog. With an MCP client, use `tools/list` on each connected server plus the harness skill catalog.
+
+Report one short discovery receipt before the first shell call. Give each catalog's source, count, one available name if present, and any gap. MCP resources and resource templates describe data. They cannot supply this receipt. Read skill resources relative to this directory.
 
 For **preflight only**, follow [the system check](docs/system-constraints.md#system-check), report the result, and stop there.
 

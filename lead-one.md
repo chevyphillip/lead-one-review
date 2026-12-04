@@ -4,6 +4,8 @@ Lead a defensive architecture review of the application feature or specific issu
 
 Before any native command, inventory the MCP tools and skills available to this session through its catalogs. Include deferred entries and every page. Then run the [system check](docs/system-constraints.md#system-check). Report the current OS, hostname, effective user, and local time with its UTC offset. Stop here when the owner asks only for preflight.
 
+Give a short receipt for both catalogs before the first shell call. For each, report its source, count, one available name if present, and any gap. Use the actual tool registry and skill catalog. The MCP resource list describes a different inventory.
+
 ## Documentation
 
 If you need a guide, use the table to select it.

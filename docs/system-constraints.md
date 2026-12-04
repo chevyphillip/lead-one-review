@@ -3,12 +3,14 @@
 ## System check
 
 1. Inventory the session's MCP tools and skills through its catalogs before any native command.
-2. Include deferred entries and follow pagination. Record available names or a catalog reference and any discovery gaps.
+2. Follow all pages and include deferred entries. Report each catalog's source, count, one available name, and any gaps.
 3. Prefer trusted runtime metadata that identifies the actual execution host, effective user, and current local time with its UTC offset.
 4. On a POSIX host, run the bundled [preflight script](../scripts/preflight.sh) once if metadata lacks a field.
 5. Report the OS and hostname, effective user, and local timestamp together. Return these fields immediately for a preflight-only request.
 
 Run `sh scripts/preflight.sh` from the installed skill directory. A different platform can use a brokered equivalent. Each field must come from the same execution context. A shell failure or a missing field leaves the check incomplete. Record the available facts and the gap.
+
+In Codex code mode, combine directly exposed MCP tools with the `mcp__` names from `ALL_TOOLS`. Count each identifier once. Use the injected skills list. A standard MCP client can enumerate `tools/list` on each connected server. Use its harness catalog for skills. An empty complete catalog has count zero. An unavailable catalog has an unknown count.
 
 Use the local result only for that host. Repeat the check once on each additional execution host before assigning work there. A coordinator's clock, login name, or host label does not identify a remote worker.
 
