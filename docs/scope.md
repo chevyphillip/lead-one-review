@@ -8,7 +8,8 @@ A Lead One review covers one application feature or reported issue. The owner co
 | Boundary | The first event, the last in-scope result, and explicit exclusions. An adjacent system appears only at its point of contact. |
 | Evidence | The approved input paths or record IDs and their commit or export revision. |
 | Permissions | Which artifacts reviewers may read and compare, and where the lead may write the map and review record. |
-| Limits | The time, spend, and concurrent slots available for ten distinct reviewers. |
+| Limits | The time, spend, and concurrent slots available for the lead, setup agent, watcher, and ten reviewers. |
+| Capture | The dedicated Caido instance and project, approved storage, permitted client routes, and fixture. Record **no HTTP planned** for an artifact-only engagement. |
 
 ## Confirm and record the boundary
 

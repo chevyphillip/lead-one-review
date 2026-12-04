@@ -21,6 +21,10 @@ Use one project copy per review. The lead owns updates. Use references to approv
 |---|---|
 | Execution context | [Host and OS · effective user · local time with UTC offset · applicable host constraints] |
 | Capability inventory | [Catalog reference or names · missing capabilities · approved role tools and skills] |
+| Caido receipt | [Instance reference · engagement ID · project ID and name · exclusive reservation · HTTP History locator] |
+| HTTP coverage | [Sending client and route → marker request ID and response status, or no HTTP planned] |
+| Dispatch and watcher | [Role → session ID, provider instance, explicit model and effort · watcher acknowledgment · approved watcher ledger reference] |
+| Block or resume | [Role · status category · safe checkpoint · decision and receipt · owner if held] |
 
 ## Frozen evidence index
 
