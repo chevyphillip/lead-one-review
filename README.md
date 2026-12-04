@@ -6,6 +6,8 @@ Map one feature from approved source or redacted evidence. A lead coordinates fi
 
 In a new Codex session, try `$lead-one-review preflight only`. In Claude Code, use `/lead-one-review preflight only`. The lead reports the OS, host, effective user, and current local time.
 
+In OMP, use `/skill:lead-one-review preflight only` when its skill commands are enabled. [OMP skill commands](https://github.com/can1357/oh-my-pi/blob/main/docs/skills.md)
+
 For an engagement, say **“Use Lead One to map first-time account creation from the signup form through the account-created confirmation. Ask one scope question at a time.”**
 
 The [lead prompt](lead-one.md) also works as a direct entry point. A full run needs explicit model settings, lifecycle events, a dedicated Caido project, and an approved record location. The [system constraints](docs/system-constraints.md), [Caido check](docs/caido-precheck.md), and [watcher instructions](docs/orchestration.md) describe those steps.
