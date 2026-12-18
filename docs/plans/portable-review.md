@@ -1,5 +1,7 @@
 # Portable Lead One review
 
+> Historical plan: this design preceded the model-agnostic role tiers, Caido decoupling, and multi-harness watcher updates. Follow the active skill files instead.
+
 ## Goal
 
 Make the Lead One preflight and full engagement available from a user-level skill across harnesses.

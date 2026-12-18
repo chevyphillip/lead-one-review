@@ -4,11 +4,11 @@ A Lead One review covers one application feature or reported issue. The owner co
 
 | Scope element | What the lead establishes |
 |---|---|
-| Question | The user's original concern and the decision the map should support. A reported symptom leaves the cause open. |
+| Question | The user's original concern and the decision the map supports. A reported symptom leaves the cause open. |
 | Boundary | The first event, the last in-scope result, and explicit exclusions. An adjacent system appears only at its point of contact. |
 | Evidence | The approved input paths or record IDs and their commit or export revision. |
 | Permissions | Which artifacts reviewers may read and compare, and where the lead may write the map and review record. |
-| Limits | The time, spend, and concurrent slots available for the lead, watcher, and ten reviewers. |
+| Limits | The time, spend, total session budget (lead, optional external watcher, ten reviewers, retries), and peak concurrent slots. |
 
 ## Confirm and record the boundary
 
