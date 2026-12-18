@@ -1,20 +1,23 @@
-# Model assignments and watcher
+# Role tiers and watcher
 
 ## Assign roles
 
-Discover the orchestrator's models, effort settings, event delivery, and continuation support. Set the provider instance, model ID, and effort on **each** dispatch. Verify the effective settings on the returned session. Keep personal engagement roles on the approved personal provider instance.
+Discover the orchestrator's models, effort settings, event delivery, and continuation support from its live catalog. Map each abstract tier below to a concrete provider instance, model ID, and reasoning effort before dispatch.
 
-| Assignment | Model | Reasoning effort |
-|---|---|---|
-| Lead when launched as a child, Caido setup, and watcher | `gpt-5.6-sol` | `high` |
-| Routine boundary, data, contract, and saved-result reviews | `gpt-5.6-sol` | `high` |
-| Reviewers tracing complex trust boundaries or conflicting evidence | `gpt-daybreak-blue-latest` | `max` |
+| Assignment | Capability tier | Target effort | Selection guidance |
+|---|---|---|---|
+| Lead coordinator (synthesis and reconciliation) | `lead` | `high` | Top-tier reasoning model on the approved provider. |
+| Child lead, Caido setup, and watcher | `standard` | `medium` to `high` | Balanced mid-tier model for reliable tool use and status checks. |
+| Routine boundary, data, contract, and saved-result reviews | `standard` | `medium` to `high` | Lower-tier or mid-tier model suited to scoped evidence reads. |
+| Reviewers tracing complex trust boundaries or conflicting evidence | `deep` | `high` or `max` | Strongest available reasoning or defensive-security model on the approved provider. |
 
-For the usual five pairs, assign R03 the complex authority trace. Assign R04 the independent contract or saved-record check. Choose other assignments from their evidence and record the choice before launch. Model choice alone cannot corroborate a claim.
+Keep the skill free of fixed model slugs so runs stay portable as catalogs change. Resolve each tier once during intake from the harness catalog or configured subagent defaults. Record the resolved provider, model ID, and effort in the shared context before launch. Set those values explicitly on **each** dispatch, and verify the effective settings on the returned session. Keep each role on the provider instance approved for that repository or engagement.
 
-In T3, discover the catalog with `orchestrator_capabilities`. Pass `target.providerInstanceId`, `target.model`, and `target.options.reasoningEffort` to each `delegate_task`. Other harnesses use their explicit equivalents. If a setting is unavailable or the returned assignment differs, hold that role and tell the owner.
+For the usual five pairs, assign R03 the `deep`-tier authority trace. Assign R04 a `standard`-tier contract or saved-record check. Choose other assignments from their evidence and record the choice before launch. Model choice alone cannot corroborate a claim.
 
-Count the lead, watcher, setup agent, reviewers, and any continuation against the agreed limits. Reserve the watcher's slot throughout the run. Finish setup before starting reviewer waves. Default to one max-effort reviewer at a time. Start another only within the confirmed budget.
+In T3, discover the catalog with `orchestrator_capabilities`. Pass `target.providerInstanceId`, `target.model`, and `target.options.reasoningEffort` to each `delegate_task`. In local Codex, you can pair a `lead` parent session with configured `[agents]` defaults or custom agent files for `standard` reviewers. Other harnesses use their explicit equivalents. If a setting is unavailable or the returned assignment differs, hold that role and tell the owner.
+
+Count the lead, watcher, setup agent, reviewers, and any continuation against the agreed limits. Reserve the watcher's slot throughout the run. Finish setup before starting reviewer waves. Default to one `deep`-tier reviewer at a time. Start another only within the confirmed budget.
 
 ## Watch an engagement
 
