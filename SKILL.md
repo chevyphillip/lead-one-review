@@ -5,10 +5,10 @@ description: Lead a defensive architecture review of one feature from approved s
 
 # Lead One review
 
-Before any native command, enumerate MCP tool identifiers and the session's available skills. Include deferred tools and all catalog pages. In Codex code mode, combine directly exposed MCP tools with the `mcp__` entries in `ALL_TOOLS`. Count distinct identifiers. Use the injected skills catalog. With an MCP client, use `tools/list` on each connected server plus the harness skill catalog.
+Before any native command, inventory available MCP tools and skills from your harness catalogs. Page through list APIs when available. In Codex code mode, combine directly exposed MCP tools with `mcp__` entries in `ALL_TOOLS`. An empty complete catalog has count zero; an unavailable or search-only catalog has an unknown total count.
 
-Report one short discovery receipt before the first shell call. Give each catalog's source, count, one available name if present, and any gap. The receipt fills the Capability inventory row in [shared context](shared-context.md), which sets the tools and skills each role can use. If a catalog is incomplete, report the gap and hold native commands. MCP resources and resource templates describe data. They cannot supply this receipt. Read skill resources relative to this directory.
+Report one short discovery receipt before the first shell call. Give each catalog's source, count, one available name if present, and any limit or gap. Record the receipt in the Capability inventory row of [shared context template](shared-context.md). Hold native commands only when discovery fails for a tool the task requires. Read skill resources relative to this directory.
 
 For **preflight only**, follow [the system check](docs/system-constraints.md#system-check), report the result, and stop there.
 
-For a **full review**, follow [the lead prompt](lead-one.md). It defines intake, the watcher, the five reviewer pairs, and evidence verification. T3 can coordinate the roles. Another orchestrator can supply the same capabilities.
+For a **full review**, follow [the lead prompt](lead-one.md). It defines intake, role tiers, the watcher, the five reviewer pairs, and evidence verification. T3 can coordinate the roles. Another orchestrator can supply the same capabilities.

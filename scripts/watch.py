@@ -5,6 +5,7 @@ import os
 import re
 import sqlite3
 import sys
+import tempfile
 from contextlib import closing
 from pathlib import Path
 
@@ -27,27 +28,43 @@ def reference(value):
     return value
 
 
-def connect(path):
-    return sqlite3.connect(path.resolve().as_uri() + "?mode=rw", uri=True)
+def connect(path, readonly=False):
+    mode = "ro" if readonly else "rw"
+    return sqlite3.connect(path.resolve().as_uri() + f"?mode={mode}", uri=True)
 
 
 def initialize(path):
     # An existing ledger may contain a hold or a reserved continuation.
-    os.close(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
-    with closing(connect(path)) as db, db:
-        db.execute(
-            "CREATE TABLE events (role TEXT, id TEXT, status TEXT, PRIMARY KEY (role, id))"
-        )
-        db.execute(
-            "CREATE TABLE states (role TEXT PRIMARY KEY, disposition TEXT, reason TEXT, checkpoint TEXT)"
-        )
+    fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=".watch-init-")
+    os.chmod(tmp_name, 0o600)
+    os.close(fd)
+    tmp_path = Path(tmp_name)
+    try:
+        with closing(connect(tmp_path)) as db, db:
+            db.execute(
+                "CREATE TABLE events (role TEXT, id TEXT, status TEXT, PRIMARY KEY (role, id))"
+            )
+            db.execute(
+                "CREATE TABLE states (role TEXT PRIMARY KEY, disposition TEXT, reason TEXT, checkpoint TEXT, ping_used INTEGER NOT NULL DEFAULT 0)"
+            )
+        os.link(tmp_path, path)
+    finally:
+        if tmp_path.exists():
+            tmp_path.unlink()
+
+
+def role_row(db, role):
+    row = db.execute(
+        "SELECT disposition, reason, checkpoint, ping_used FROM states WHERE role = ?",
+        (role,),
+    ).fetchone()
+    return row or ("ready", None, None, 0)
 
 
 def snapshot(db, role):
-    row = db.execute(
-        "SELECT disposition, reason, checkpoint FROM states WHERE role = ?", (role,)
-    ).fetchone()
-    disposition, reason, checkpoint = row or ("ready", None, None)
+    disposition, reason, checkpoint, _ = role_row(db, role)
+    if reason in SECURITY_STOPS:
+        return "hold", reason, checkpoint
     run_hold = db.execute("SELECT reason FROM states WHERE role = '*'").fetchone()
     if run_hold:
         return "hold", run_hold[0], checkpoint
@@ -61,36 +78,72 @@ def record_event(db, args):
         (args.role, args.event_id, args.status),
     )
     if not receipt.rowcount:
+        stored = db.execute(
+            "SELECT status FROM events WHERE role = ? AND id = ?",
+            (args.role, args.event_id),
+        ).fetchone()
+        if stored and stored[0] != args.status:
+            raise ValueError(
+                f"Conflicting status for {args.role} {args.event_id}: {stored[0]} vs {args.status}"
+            )
         return "duplicate"
 
-    state, reason, _ = snapshot(db, args.role)
-    new_security_stop = args.status in SECURITY_STOPS and reason not in SECURITY_STOPS
-    if state == "hold" and args.status not in RUN_STOPS and not new_security_stop:
+    role_state, role_reason, _, ping_used = role_row(db, args.role)
+    run_hold = db.execute("SELECT reason FROM states WHERE role = '*'").fetchone()
+
+    if role_reason in SECURITY_STOPS:
+        if args.status in RUN_STOPS:
+            db.execute(
+                "INSERT OR REPLACE INTO states VALUES ('*', 'hold', ?, NULL, 0)",
+                (args.status,),
+            )
         return "held"
+
+    new_security_stop = args.status in SECURITY_STOPS
+    effective_hold = role_state == "hold" or run_hold is not None
+    if effective_hold and args.status not in RUN_STOPS and not new_security_stop:
+        return "held"
+
+    new_ping_used = ping_used
+    checkpoint_update = None
+
     if args.status in RUN_STOPS or args.status in TASK_STOPS:
         disposition = "hold"
-    elif state == "complete":
+    elif role_state == "complete":
         return "complete"
     elif args.status == "complete":
         disposition = "complete"
+        checkpoint_update = args.read_checkpoint
     elif args.status == "transport_timeout":
-        safe = args.inactive and args.read_checkpoint and args.within_limits
-        disposition = "ping" if safe and state != "ping" else "hold"
+        safe = (
+            args.role.startswith("R")
+            and args.inactive
+            and args.read_checkpoint
+            and args.within_limits
+        )
+        if safe and not ping_used:
+            disposition = "ping"
+            new_ping_used = 1
+            checkpoint_update = args.read_checkpoint
+        else:
+            disposition = "hold"
     else:
-        disposition = state
+        disposition = "wait" if role_state == "ping" else role_state
+        checkpoint_update = args.read_checkpoint
 
     db.execute(
-        """INSERT INTO states VALUES (?, ?, ?, ?)
+        """INSERT INTO states VALUES (?, ?, ?, ?, ?)
            ON CONFLICT(role) DO UPDATE SET disposition=excluded.disposition,
                reason=excluded.reason,
-               checkpoint=COALESCE(excluded.checkpoint, states.checkpoint)""",
-        (args.role, disposition, args.status, args.read_checkpoint),
+               checkpoint=COALESCE(excluded.checkpoint, states.checkpoint),
+               ping_used=MAX(states.ping_used, excluded.ping_used)""",
+        (args.role, disposition, args.status, checkpoint_update, new_ping_used),
     )
     if args.status in RUN_STOPS or (
         disposition == "hold" and args.role in {"lead", "watcher"}
     ):
         db.execute(
-            "INSERT OR REPLACE INTO states VALUES ('*', 'hold', ?, NULL)",
+            "INSERT OR REPLACE INTO states VALUES ('*', 'hold', ?, NULL, 0)",
             (args.status,),
         )
     return "wait" if args.status in {"running", "wait_elapsed"} else disposition
@@ -117,7 +170,7 @@ def main():
             initialize(args.state)
             print("ready")
         elif args.command == "status":
-            with closing(connect(args.state)) as db, db:
+            with closing(connect(args.state, readonly=True)) as db, db:
                 db.execute("BEGIN")
                 state, reason, checkpoint = snapshot(db, args.role)
             print(
@@ -135,6 +188,9 @@ def main():
             if checkpoint and decision in {"ping", "hold", "held"}:
                 fields.append(checkpoint)
             print(*fields)
+    except ValueError as err:
+        print(str(err), file=sys.stderr)
+        return 1
     except (OSError, sqlite3.Error):
         print("Watcher state unavailable. Hold dispatch.", file=sys.stderr)
         return 1

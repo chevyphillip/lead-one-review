@@ -85,7 +85,20 @@ class WatcherDecisions(unittest.TestCase):
             role = f"R{index:02}"
             with self.subTest(signal=signal):
                 self.assertEqual(
-                    self.event(role, "evt1", signal, *SAFE_READ), f"hold {role} C02"
+                    self.event(role, "evt0", "running", "--read-checkpoint", "C02"),
+                    f"wait {role}",
+                )
+                self.assertEqual(
+                    self.event(
+                        role,
+                        "evt1",
+                        signal,
+                        "--inactive",
+                        "--read-checkpoint",
+                        "C99",
+                        "--within-limits",
+                    ),
+                    f"hold {role} C02",
                 )
                 self.assertEqual(
                     self.event(role, "evt2", "transport_timeout", *SAFE_READ),
@@ -98,11 +111,8 @@ class WatcherDecisions(unittest.TestCase):
             ("R02", SAFE_READ[:-1]),
             ("R03", ["--inactive", "--within-limits"]),
         ):
-            expected = (
-                f"hold {role} C02" if "--read-checkpoint" in flags else f"hold {role}"
-            )
             self.assertEqual(
-                self.event(role, "evt1", "transport_timeout", *flags), expected
+                self.event(role, "evt1", "transport_timeout", *flags), f"hold {role}"
             )
 
     def test_block_preserves_last_safe_checkpoint_after_restart(self):
@@ -132,7 +142,7 @@ class WatcherDecisions(unittest.TestCase):
         receipt = subprocess.check_output(
             [*WATCH, "status", self.state, "R01"], text=True
         ).strip()
-        self.assertEqual(receipt, "status R01 ping running C02")
+        self.assertEqual(receipt, "status R01 wait running C02")
         self.assertEqual(
             self.event("R01", "evt3", "transport_timeout", *SAFE_READ), "hold R01 C02"
         )
@@ -160,6 +170,83 @@ class WatcherDecisions(unittest.TestCase):
         )
         self.assertNotEqual(event.returncode, 0)
         self.assertFalse(missing.exists())
+
+    def test_security_stop_priority_over_run_hold(self):
+        self.assertEqual(self.event("R01", "evt1", "scope_changed"), "hold R01")
+        self.assertEqual(self.event("R01", "evt2", "provider_block"), "hold R01")
+        receipt1 = subprocess.check_output(
+            [*WATCH, "status", self.state, "R01"], text=True
+        ).strip()
+        self.assertEqual(receipt1, "status R01 hold provider_block")
+        self.assertEqual(self.event("R01", "evt3", "endpoint_block"), "held R01")
+
+        state2 = self.state.with_name("watch2.sqlite")
+        subprocess.run([*WATCH, "init", state2], check=True, capture_output=True)
+        self.assertEqual(
+            subprocess.check_output(
+                [*WATCH, "event", state2, "R02", "evt1", "provider_block"], text=True
+            ).strip(),
+            "hold R02",
+        )
+        self.assertEqual(
+            subprocess.check_output(
+                [*WATCH, "event", state2, "R02", "evt2", "scope_changed"], text=True
+            ).strip(),
+            "held R02",
+        )
+        receipt2 = subprocess.check_output(
+            [*WATCH, "status", state2, "R02"], text=True
+        ).strip()
+        self.assertEqual(receipt2, "status R02 hold provider_block")
+        receipt3 = subprocess.check_output(
+            [*WATCH, "status", state2, "R03"], text=True
+        ).strip()
+        self.assertEqual(receipt3, "status R03 hold scope_changed")
+
+    def test_duplicate_event_id_with_conflicting_status_fails(self):
+        self.assertEqual(self.event("R01", "evt1", "running"), "wait R01")
+        conflict = subprocess.run(
+            [*WATCH, "event", self.state, "R01", "evt1", "provider_block"],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        self.assertNotEqual(conflict.returncode, 0)
+
+    def test_status_reads_readonly_ledger(self):
+        os.chmod(self.state, 0o400)
+        self.addCleanup(lambda: os.chmod(self.state, 0o600))
+        receipt = subprocess.check_output(
+            [*WATCH, "status", self.state, "R01"], text=True
+        ).strip()
+        self.assertEqual(receipt, "status R01 ready")
+
+    def test_non_worker_transport_timeout_holds_without_ping(self):
+        self.assertEqual(
+            self.event("lead", "evt1", "transport_timeout", *SAFE_READ), "hold lead"
+        )
+        self.assertEqual(
+            self.event("R01", "evt2", "transport_timeout", *SAFE_READ), "held R01"
+        )
+
+    def test_scripts_run_from_external_cwd(self):
+        with tempfile.TemporaryDirectory() as other_dir:
+            preflight = subprocess.run(
+                ["sh", str(ROOT / "scripts" / "preflight.sh")],
+                cwd=other_dir,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            self.assertIn("System (OS and host):", preflight.stdout)
+            status = subprocess.run(
+                [*WATCH, "status", str(self.state), "R01"],
+                cwd=other_dir,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(status.stdout.strip(), "status R01 ready")
 
 
 if __name__ == "__main__":
