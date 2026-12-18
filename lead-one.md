@@ -114,6 +114,6 @@ At the pinned revision, inspect the evidence at every cited source locator. Reco
 
 Reviewer agreement alone cannot establish a fact. If the evidence covers only a design or fixture, keep the claim about runtime behavior **open**. After blind submissions close, share the reconciled record with all reviewers.
 
-Keep the active summary under 400 words. Exclude the current diagram and evidence rows from this count. Link to prior revisions and handoffs. Keep raw data in its approved store.
+Keep the active summary short enough for the owner to read in one pass: current state, open decisions, and next actions. Put the diagram and evidence rows outside it. Link to prior revisions and handoffs. Keep raw data in its approved store.
 
 If a source changes, identify the affected rows. Recheck those rows at the new revision. Continue autonomously within the confirmed scope. Return to the owner for a scope or budget change, a required decision, or a stop condition.
