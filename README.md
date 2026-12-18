@@ -1,6 +1,6 @@
 # Lead One review
 
-Map one feature from approved source or redacted evidence. A lead coordinates five blind reviewer pairs, a Caido setup agent, and a watcher.
+Map one feature from approved source or redacted evidence. A lead coordinates five blind reviewer pairs and a watcher.
 
 ## Use the skill
 
@@ -10,7 +10,7 @@ In OMP, use `/skill:lead-one-review preflight only` when its skill commands are 
 
 For an engagement, say **“Use Lead One to map first-time account creation from the signup form through the account-created confirmation. Ask one scope question at a time.”**
 
-The [lead prompt](lead-one.md) also works as a direct entry point. A full run needs explicit model settings, lifecycle events, a dedicated Caido project, and an approved record location. The [system constraints](docs/system-constraints.md), [Caido check](docs/caido-precheck.md), and [watcher instructions](docs/orchestration.md) describe those steps.
+The [lead prompt](lead-one.md) also works as a direct entry point. A full run needs explicit model settings, lifecycle events, and an approved record location. The [system constraints](docs/system-constraints.md) and [watcher instructions](docs/orchestration.md) describe those steps.
 
 ## Install on another machine
 

@@ -120,11 +120,11 @@ class WatcherDecisions(unittest.TestCase):
         self.assertEqual(
             self.event("R01", "evt1", "transport_timeout", *SAFE_READ), "ping R01 C02"
         )
-        self.assertEqual(self.event("setup", "evt2", "capture_lost"), "hold setup")
+        self.assertEqual(self.event("lead", "evt2", "scope_changed"), "hold lead")
         receipt = subprocess.check_output(
             [*WATCH, "status", self.state, "R01"], text=True
         ).strip()
-        self.assertEqual(receipt, "status R01 hold capture_lost C02")
+        self.assertEqual(receipt, "status R01 hold scope_changed C02")
 
     def test_progress_after_reservation_cannot_issue_another_ping(self):
         self.event("R01", "evt1", "transport_timeout", *SAFE_READ)
