@@ -16,8 +16,7 @@ If you need a guide, use the table to select it.
 | [Scope](docs/scope.md) | During intake, to define the feature boundary and capture the owner's confirmation. |
 | [Tooling](docs/tooling.md) | Before assigning work, to select tools and limit each reviewer's view. |
 | [System constraints](docs/system-constraints.md) | During preflight and whenever an agent moves to another execution host. |
-| [Caido pre-project check](docs/caido-precheck.md) | At engagement setup, to bind the dedicated project and verify each approved capture route. |
-| [Model assignments and watcher](docs/orchestration.md) | Before dispatch, to budget roles, pin model settings, and observe lifecycle events. |
+| [Role tiers and watcher](docs/orchestration.md) | Before dispatch, to budget roles, pin model settings, and observe lifecycle events. |
 | [Potential workflow](docs/potential-workflow.md) | When planning a run, to see the handoffs and the decisions the owner makes. |
 | [Shared context template](shared-context.md) | Once per run, to create the working record in the approved review folder. |
 
@@ -43,15 +42,13 @@ After each correction, restate the revised scope for confirmation. Repeat until 
 
 Determine paths and the commit or export revision from the approved inputs. If you cannot determine the exact version, ask the owner for it. If the budget cannot cover the review, ask the owner how to proceed.
 
-For every engagement, establish its Caido instance, dedicated project binding, and approved capture destination. Ask about a fixture and sending routes only when HTTP is in scope.
-
 ## Generate the kickoff
 
 Complete the template with the confirmed scope and exact input references. Record the scope and the owner's confirmation in the shared record. Start only when the owner confirms the scope and you know the approved inputs, limits, and destination.
 
 > Map **[confirmed feature or issue]** from **[entry event]** through **[last in-scope result]** at **[revision]**. Stop at **[boundaries and exclusions]**. Help **[owner]** decide **[decision]**. Report what **[approved inputs]** establish about **[documented rule or mapping question]**. If the scope changes, ask the owner to confirm the revision before mapping or delegation.
 >
-> Record **[host preflight and catalog reference]**. Pin **[provider, model, effort]** for each role. Start one watcher, verify event delivery, then assign one agent the Caido pre-project check. Record **[project ID, HTTP History locator, and route receipts or no HTTP planned]** before reviewer dispatch.
+> Record **[host preflight and catalog reference]**. Pin **[provider, model, effort]** for each role. Start one watcher and verify event delivery before reviewer dispatch.
 >
 > Show the draft feature map to the owner first. Assign ten independent reviewers in five pairs, in addition to the lead. Apply **[limits]** to time, spend, and concurrent slots. Give both reviewers in each pair the same neutral question. Give each reviewer only that question, the frozen scope, and its approved evidence in a fresh context.
 >
@@ -74,7 +71,7 @@ In T3, publish both forms of the diagram.
 
 ## Assign ten distinct subagents
 
-Use the [role assignments and watcher](docs/orchestration.md) for each named session. Keep the watcher available during setup and review. A full run needs ten independent reviewer handoffs in addition to the support roles.
+Use the [role tiers and watcher](docs/orchestration.md) for each named session. Keep the watcher available throughout the review. A full run needs ten independent reviewer handoffs in addition to the lead and watcher.
 
 If the approved evidence permits, use these assignments within each pair.
 

@@ -11,4 +11,4 @@ Report one short discovery receipt before the first shell call. Give each catalo
 
 For **preflight only**, follow [the system check](docs/system-constraints.md#system-check), report the result, and stop there.
 
-For a **full review**, follow [the lead prompt](lead-one.md). It defines intake, the Caido pre-project check, the watcher, the five reviewer pairs, and evidence verification. T3 can coordinate the roles. Another orchestrator can supply the same capabilities.
+For a **full review**, follow [the lead prompt](lead-one.md). It defines intake, the watcher, the five reviewer pairs, and evidence verification. T3 can coordinate the roles. Another orchestrator can supply the same capabilities.

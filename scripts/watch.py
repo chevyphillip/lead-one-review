@@ -8,8 +8,8 @@ import sys
 from contextlib import closing
 from pathlib import Path
 
-ROLES = ("lead", "setup", "watcher", *(f"R{i:02}" for i in range(1, 11)))
-RUN_STOPS = {"capture_lost", "observer_lost", "scope_changed", "budget_closed"}
+ROLES = ("lead", "watcher", *(f"R{i:02}" for i in range(1, 11)))
+RUN_STOPS = {"observer_lost", "scope_changed", "budget_closed"}
 SECURITY_STOPS = {"provider_block", "endpoint_block", "endpoint_alert"}
 TASK_STOPS = SECURITY_STOPS | {"unknown_timeout", "unknown_effect", "cancelled"}
 EVENTS = (
