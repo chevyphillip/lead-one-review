@@ -1,0 +1,168 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests
+      - name: Run preflight sanity check
+        run: sh scripts/preflight.sh
+
+  shellcheck:
+    name: ShellCheck preflight
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install ShellCheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+      - name: Lint the preflight script
+        run: shellcheck scripts/preflight.sh
+
+  markdown-links:
+    name: Markdown links
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check relative Markdown links and anchors
+        run: |
+          python3 - <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          ROOT = Path(".").resolve()
+          LINK_RE = re.compile(r"!?\[([^\]]*)\]\(([^)]+)\)")
+          HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
+          FENCE_RE = re.compile(r"^```")
+
+
+          def github_slug(text):
+              text = re.sub(r"`([^`]*)`", r"\1", text)
+              text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
+              text = re.sub(r"[*_~]", "", text)
+              text = text.strip().lower()
+              text = re.sub(r"[^\w\s-]", "", text, flags=re.UNICODE)
+              text = re.sub(r"\s+", "-", text)
+              return text
+
+
+          def file_anchors(path):
+              anchors = {}
+              in_fence = False
+              for line in path.read_text(encoding="utf-8").splitlines():
+                  if FENCE_RE.match(line):
+                      in_fence = not in_fence
+                      continue
+                  if in_fence:
+                      continue
+                  match = HEADING_RE.match(line)
+                  if not match:
+                      continue
+                  slug = github_slug(match.group(2))
+                  count = anchors.get(slug, 0)
+                  anchors[slug] = count + 1
+                  if count:
+                      anchors[f"{slug}-{count}"] = 1
+              return set(anchors)
+
+
+          def iter_markdown_files():
+              for path in sorted(ROOT.rglob("*.md")):
+                  if ".git" in path.parts:
+                      continue
+                  yield path
+
+
+          errors = []
+          files = list(iter_markdown_files())
+          anchors_by_file = {path: file_anchors(path) for path in files}
+
+          for path in files:
+              in_fence = False
+              for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                  if FENCE_RE.match(line):
+                      in_fence = not in_fence
+                      continue
+                  if in_fence:
+                      continue
+                  for match in LINK_RE.finditer(line):
+                      target = match.group(2).strip()
+                      if " " in target:
+                          target = target.split(" ", 1)[0]
+                      target = target.strip("<>")
+                      if not target or target.startswith(("http://", "https://", "mailto:")):
+                          continue
+                      if target.startswith("#"):
+                          anchor = target[1:]
+                          if anchor not in anchors_by_file[path]:
+                              errors.append(f"{path.relative_to(ROOT)}:{lineno}: missing anchor {target}")
+                          continue
+                      file_part, _, anchor = target.partition("#")
+                      dest = (path.parent / file_part).resolve()
+                      try:
+                          dest.relative_to(ROOT)
+                      except ValueError:
+                          errors.append(f"{path.relative_to(ROOT)}:{lineno}: link escapes repo {target}")
+                          continue
+                      if not dest.exists():
+                          errors.append(f"{path.relative_to(ROOT)}:{lineno}: missing file {target}")
+                          continue
+                      if anchor:
+                          if dest.suffix.lower() != ".md":
+                              errors.append(f"{path.relative_to(ROOT)}:{lineno}: anchor on non-markdown {target}")
+                              continue
+                          dest_anchors = anchors_by_file.get(dest)
+                          if dest_anchors is None:
+                              dest_anchors = file_anchors(dest)
+                          if anchor not in dest_anchors:
+                              errors.append(f"{path.relative_to(ROOT)}:{lineno}: missing anchor {target}")
+
+          if errors:
+              print("Broken relative Markdown links or anchors:")
+              for error in errors:
+                  print(error)
+              sys.exit(1)
+          print(f"Checked {len(files)} Markdown files.")
+          PY
+
+  gitleaks:
+    name: Gitleaks history scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the full git history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Install Gitleaks 8.30.1
+        run: |
+          curl -fsSL -o /tmp/gitleaks.tar.gz \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  /tmp/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          sudo install -m 0755 /tmp/gitleaks /usr/local/bin/gitleaks
+          gitleaks version
+      - name: Scan git history for secrets
+        run: gitleaks detect --source . --verbose --redact

@@ -17,7 +17,7 @@ Verify returned session settings when the harness exposes them. Otherwise record
 
 For the usual five pairs, assign R03 the `deep`-tier authority trace. Assign R04 a `standard`-tier contract or saved-record check. Choose other assignments from their evidence and record the choice before launch. Model choice alone cannot corroborate a claim.
 
-In T3, discover the catalog with `orchestrator_capabilities`. Map effort to the provider's exact option ID and values from `orchestrator_capabilities`, or omit if unsupported. In local Codex, a custom agent TOML file overrides `[agents]` defaults and explicit spawn settings. Leave fixed `model` fields out of personal reviewer TOMLs so `[agents]` defaults and `deep` overrides apply.
+Discover models, effort options, and spawn settings from the live harness catalog. Map each effort to the provider's exact option ID, or omit effort if the harness does not support it. In Codex, a custom agent TOML file overrides `[agents]` defaults and explicit spawn settings. Leave fixed `model` fields out of personal reviewer TOMLs so `[agents]` defaults and `deep` overrides apply.
 
 Separate total session budget (lead, optional separate watcher, ten reviewers, and bounded retries) from peak concurrent slots. Do not reserve an idle slot for continuations; a retry reuses the timed-out worker's slot. Default to one `deep`-tier reviewer at a time, and schedule waves accordingly.
 
@@ -25,7 +25,7 @@ Separate total session budget (lead, optional separate watcher, ten reviewers, a
 
 Select a supervision mode matching the harness capabilities before reviewer dispatch:
 
-- **`lead-led` (default for Codex, Claude Code, T3 `delegate_task`, Freehand):** The lead runs `watch.py` directly on each wakeup or completion event without polling loops. No separate watcher slot is needed.
+- **`lead-led` (default for Codex, Claude Code, or any harness that can delegate work):** The lead runs `watch.py` directly on each wakeup or completion event without polling loops. No separate watcher slot is needed.
 - **`external` (optional):** When the harness provides push event feeds and scoped mailboxes, launch a separate watcher session before dispatching reviewers.
 
 Register the run, scope revision, lead, and each reviewer with the watcher. Bind each logical role to its actual session ID. Verify event delivery or ledger initialization before admitting reviewer work.
