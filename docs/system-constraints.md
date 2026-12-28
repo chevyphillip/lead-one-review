@@ -20,7 +20,7 @@ Every agent with native tools inspects its own catalogs before a native command.
 
 | System | Operating constraint | Agent action |
 |---|---|---|
-| Chevy's managed Mac | The owner reports that CrowdStrike Falcon monitors resource use, tool launches, and shell commands, including Bash. It can block an action or generate an alert. | Prefer an approved MCP reader. Keep local checks small. On a block or related alert, stop the affected work and notify the lead. |
+| Corporate or EDR-managed workstation | Endpoint monitoring can observe resource use, tool launches, and shell commands, including Bash. It can block an action or generate an alert. | Prefer an approved MCP reader. Keep local checks small. On a block or related alert, stop the affected work and notify the lead. |
 | Other execution hosts | The owner or an approved host profile supplies the controls, permitted tools, resource limits, and contact for a block. | Apply the profile for the reported host. Mark missing details as unknown and ask only when they affect the task. |
 
-Record the host, task, local time, and an approved alert reference. Leave raw command content and endpoint telemetry in their approved stores. Keep Falcon and other endpoint controls active. A security block ends that attempt across shells, tools, hosts, and providers.
+Record the host, task, local time, and an approved alert reference. Leave raw command content and endpoint telemetry in their approved stores. Keep endpoint controls active. A security block ends that attempt across shells, tools, hosts, and providers.
